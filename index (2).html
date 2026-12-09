@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Computer Devices Card Test</title>
+<meta name="claude:search" content="A 30-question multiple-choice quiz on computer input devices, output devices, the CPU and storage devices. Each question is a flip-style card with animated feedback, a progress bar and a score card with review at the end. Looks like a deck of coloured flash cards.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e9eef5;--card:#fff;--ink:#14213d;--mute:#5b6b85;--line:#d3dbe8;--ok:#0f9d6b;--okbg:#dcf5ea;--bad:#d6334a;--badbg:#fde4e8;
+--in:#0d9488;--out:#7c3aed;--cpu:#d97706;--sto:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#18233b;--ink:#eef2fb;--mute:#9db0d0;--line:#2c3b5c;--okbg:#10372c;--badbg:#401a24;--ok:#3ddc9c;--bad:#ff6b81}}
+:root[data-theme="dark"]{--bg:#0e1626;--card:#18233b;--ink:#eef2fb;--mute:#9db0d0;--line:#2c3b5c;--okbg:#10372c;--badbg:#401a24;--ok:#3ddc9c;--bad:#ff6b81}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:460px;padding:18px 16px 28px}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;width:0;background:var(--sto);transition:width .5s ease}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:16px}
+.stack{position:relative;perspective:1000px;min-height:470px}
+.stack:before,.stack:after{content:"";position:absolute;left:10px;right:10px;top:12px;bottom:-10px;background:var(--card);border:1px solid var(--line);border-radius:22px;opacity:.7}
+.stack:after{left:20px;right:20px;top:24px;bottom:-20px;opacity:.4}
+.card{position:relative;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(20,33,61,.18);animation:enter .55s cubic-bezier(.2,.9,.3,1.1) both}
+.card .top{padding:12px 18px;color:#fff;font-weight:700;font-size:14px;display:flex;justify-content:space-between;background:var(--c,var(--sto))}
+.card .in{padding:20px 18px 18px}
+.card h1,.card h2{margin:0 0 16px;line-height:1.3}
+.card h2{font-size:20px}
+.card h1{font-size:26px}
+.card p{color:var(--mute);line-height:1.5;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:transform .15s,border-color .15s,background .2s}
+.opt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--c,var(--sto))}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--sto);outline-offset:2px}
+.opt.ok{background:var(--okbg);border-color:var(--ok);animation:pop .4s}
+.opt.bad{background:var(--badbg);border-color:var(--bad);animation:shake .4s}
+.opt:disabled{cursor:default}
+.btn{font:inherit;font-weight:700;font-size:16px;color:#fff;background:var(--sto);border:0;border-radius:14px;padding:13px 20px;cursor:pointer;width:100%;margin-top:4px}
+.fb{min-height:22px;font-weight:700;margin:2px 0 6px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.leave{animation:leave .38s ease-in forwards}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cats span{color:#fff;font-size:13px;font-weight:700;padding:5px 11px;border-radius:20px}
+.ring{display:block;margin:0 auto 10px}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .tr{stroke:var(--line)}.ring .pg{stroke:var(--ok);stroke-dasharray:314;stroke-dashoffset:314;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset 1.3s ease}
+.score{text-align:center;font-size:34px;font-weight:800}
+.msg{text-align:center}
+.rev{max-height:230px;overflow:auto;border-top:1px solid var(--line);margin:8px 0 12px;padding-top:8px;font-size:14px}
+.rev div{margin-bottom:10px}.rev b{color:var(--ok)}
+@keyframes enter{from{opacity:0;transform:translateY(40px) rotateX(-18deg) scale(.96)}to{opacity:1;transform:none}}
+@keyframes leave{to{opacity:0;transform:translateX(-120%) rotate(-12deg)}}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar" id="bar"><i></i></div>
+  <div class="meta"><span id="pos">Ready</span><span id="sc">Score 0</span></div>
+  <div class="stack" id="stack"></div>
+</main>
+<script>
+var CAT={Input:"#0d9488",Output:"#7c3aed",Processing:"#d97706",Storage:"#2563eb"};
+// [category, question, correct answer, three wrong answers]
+var Q=[
+["Input","Which is the most commonly used input device?","Keyboard","Plotter","Speaker","Projector"],
+["Input","Which keys are called function keys?","F1 to F12","A to Z","0 to 9","Shift, Ctrl, Alt"],
+["Input","Which device checks objective-type answer sheets?","OMR","MICR","Plotter","Webcam"],
+["Input","MICR is mainly used in which place?","Banks, to read cheques","Cinemas","Classrooms","Railway engines"],
+["Input","A barcode reader converts a barcode into a:","Numeric code","Sound file","Video clip","Printed page"],
+["Input","Which pointing device has a ball on its top surface?","Trackball","Light pen","Scanner","Microphone"],
+["Input","What does a right click on the mouse show?","A list of commands","Opens a program","Moves an object","Deletes the file"],
+["Input","Which device is used to mark attendance by fingerprints?","Biometric sensor","Barcode reader","OCR","Joystick"],
+["Input","Which hardware is needed to digitize sound from a microphone?","Sound card","Graphics card","Modem","Scanner"],
+["Input","A webcam is mainly used for:","Video conferencing","Printing photos","Storing data","Reading cheques"],
+["Output","An image on a monitor is made of tiny dots called:","Pixels","Sectors","Tracks","Registers"],
+["Output","Which monitor is box-shaped, big and heavy?","CRT","LCD","LED","TFT"],
+["Output","Which of these is an impact printer?","Dot matrix","Inkjet","Laser","Thermal"],
+["Output","A fax machine is a type of:","Thermal printer","Dot matrix printer","Plotter","Drum scanner"],
+["Output","Printer quality is measured in:","DPI","CPS","PPM","MHz"],
+["Output","Which device prints big drawings and blueprints?","Plotter","Daisy wheel printer","Light pen","Speaker"],
+["Output","Output received on paper is called:","Hard copy","Soft copy","Cache copy","Digital copy"],
+["Output","A Text-to-Speech (TTS) system is used in a:","Speech synthesizer","Barcode reader","Smart card","Trackball"],
+["Processing","The CPU is also called the:","Brain of the computer","Heart of the monitor","Memory of the disk","Voice of the mouse"],
+["Processing","Which part of the CPU does arithmetic and logic work?","ALU","Control Unit","ROM","Mouse"],
+["Processing","CPU speed is measured in:","MHz","DPI","MB","PPM"],
+["Processing","Which was the first microprocessor chip (1971)?","Intel 4004","Pentium IV","Core i7","Dual Core"],
+["Processing","Very fast temporary storage inside the CPU is called:","Registers","ROM","Hard disk","DVD"],
+["Processing","Which part reads a program step by step and coordinates other parts?","Control Unit","ALU","Printer","Scanner"],
+["Storage","Which storage device has platters and read/write heads?","Hard disk drive","Floppy disk","Blu-ray disc","Memory stick"],
+["Storage","Which removable storage device connects through a USB port?","Pen / flash drive","Hard disk drive","Magnetic tape","Plotter"],
+["Storage","Which optical disk usually stores 600 MB to 750 MB?","CD","DVD","Blu-ray disc","Floppy disk"],
+["Storage","How is data accessed on a magnetic tape?","Sequentially","Randomly","Only from the middle","By laser"],
+["Storage","Which storage device is almost obsolete today?","Floppy disk","Pen drive","DVD","Hard disk drive"],
+["Storage","Which disk is named after the blue-violet laser it uses?","Blu-ray disc","CD","Floppy disk","Memory stick"]
+];
+var stack=document.getElementById("stack"),bar=document.querySelector("#bar i"),pos=document.getElementById("pos"),sc=document.getElementById("sc");
+var i=0,score=0,miss=[];
+function shuffle(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstChild}
+function show(card){stack.innerHTML="";stack.appendChild(card)}
+function start(){
+  i=0;score=0;miss=[];bar.style.width="0";pos.textContent="Ready";sc.textContent="Score 0";
+  var chips=Object.keys(CAT).map(function(k){return '<span style="background:'+CAT[k]+'">'+k+'</span>'}).join("");
+  var c=el('<div class="card"><div class="top"><span>Computer Devices Test</span><span>30 cards</span></div><div class="in"><h1>Input, output, processing and storage</h1><p>Each card is one question with four options. Tap an answer to see if it is right, then flip to the next card.</p><div class="cats">'+chips+'</div><button class="btn" id="go">Start test</button></div></div>');
+  show(c);document.getElementById("go").onclick=next;
+}
+function next(){
+  if(i>=Q.length)return result();
+  var q=Q[i],col=CAT[q[0]],opts=shuffle(q.slice(2)),done=false;
+  pos.textContent="Question "+(i+1)+" of "+Q.length;bar.style.width=(i/Q.length*100)+"%";
+  var c=el('<div class="card" style="--c:'+col+'"><div class="top"><span>'+q[0]+'</span><span>'+(i+1)+'/'+Q.length+'</span></div><div class="in"><h2></h2><div class="ops"></div><div class="fb" aria-live="polite"></div><button class="btn" style="display:none;background:'+col+'"></button></div></div>');
+  c.querySelector("h2").textContent=q[1];
+  var ops=c.querySelector(".ops"),fb=c.querySelector(".fb"),nb=c.querySelector(".btn");
+  opts.forEach(function(o){
+    var b=document.createElement("button");b.className="opt";b.textContent=o;
+    b.onclick=function(){
+      if(done)return;done=true;
+      var right=o===q[2];
+      Array.prototype.forEach.call(ops.children,function(x){x.disabled=true;if(x.textContent===q[2])x.classList.add("ok")});
+      if(right){score++;fb.textContent="Correct!";fb.className="fb ok"}
+      else{b.classList.add("bad");miss.push(q);fb.textContent="Not quite. Answer: "+q[2];fb.className="fb bad"}
+      sc.textContent="Score "+score;
+      nb.textContent=i===Q.length-1?"See result":"Next card";nb.style.display="block";
+      nb.onclick=function(){c.classList.add("leave");setTimeout(function(){i++;next()},340)};
+      nb.focus();
+    };
+    ops.appendChild(b);
+  });
+  show(c);
+}
+function result(){
+  bar.style.width="100%";pos.textContent="Finished";
+  var pct=Math.round(score/Q.length*100);
+  var m=pct>=90?"Excellent work!":pct>=70?"Good job. A little revision and you are there.":pct>=50?"Fair start. Revise the missed cards below.":"Keep practising. Read the notes and try again.";
+  var rev=miss.length?'<div class="rev">'+miss.map(function(q){return '<div>'+q[1].replace(/</g,"&lt;")+'<br><b>'+q[2]+'</b></div>'}).join("")+'</div>':'<p class="msg">No mistakes. Perfect score!</p>';
+  var c=el('<div class="card" style="--c:var(--ok)"><div class="top"><span>Your result</span><span>'+pct+'%</span></div><div class="in"><svg class="ring" width="120" height="120" viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="50"/><circle class="pg" cx="60" cy="60" r="50"/></svg><div class="score">'+score+' / '+Q.length+'</div><p class="msg">'+m+'</p>'+rev+'<button class="btn" id="re">Try again</button></div></div>');
+  show(c);
+  setTimeout(function(){c.querySelector(".pg").style.strokeDashoffset=314-314*pct/100},80);
+  document.getElementById("re").onclick=start;
+}
+start();
+</script>
+</body>
+</html>
